@@ -2,7 +2,6 @@
 
 An AI-powered financial dashboard that analyzes monthly income and spending behavior to predict future financial states and risk levels.
 
-![Dashboard Preview](https://via.placeholder.com/800x400?text=Personal+Expense+Behavior+Analyzer+Dashboard)
 
 ## 🚀 Features
 
