@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Behavior Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#0f172a] text-white font-['Inter'] min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 mb-2">
+                Personal Expense Behavior Analyzer
+            </h1>
+            <p class="text-slate-400 text-lg">Financial Trend & Risk Predictor</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Input Form Section -->
+            <section class="lg:col-span-1 bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 p-6 rounded-3xl shadow-2xl">
+                <h2 class="text-xl font-bold mb-6 flex items-center">
+                    <span class="p-2 bg-blue-500/20 rounded-lg mr-3">💰</span>
+                    Financial Profile
+                </h2>
+                <form id="analyzeForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Monthly Income</label>
+                        <input type="number" id="income" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none" placeholder="e.g. 50000" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Fixed Expenses (Rent, EMI, etc.)</label>
+                        <input type="number" id="fixed_expenses" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none" placeholder="e.g. 20000" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Variable Expenses (Food, Travel, etc.)</label>
+                        <input type="number" id="variable_expenses" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none" placeholder="e.g. 15000" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Current Total Savings</label>
+                        <input type="number" id="current_savings" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none" placeholder="e.g. 30000" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Total Debt (Optional)</label>
+                        <input type="number" id="debt" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none" placeholder="e.g. 5000">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transform hover:-translate-y-0.5 transition-all mt-6">
+                        Analyze behavior
+                    </button>
+                </form>
+            </section>
+
+            <!-- Results Section -->
+            <section class="lg:col-span-2 space-y-8">
+                <!-- Summary Cards -->
+                <div id="resultsContent" class="hidden space-y-8 animate-fadeIn">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50">
+                            <p class="text-slate-400 text-sm mb-1">Net Monthly Savings</p>
+                            <p id="netSavingsVal" class="text-2xl font-bold text-emerald-400">$0.00</p>
+                        </div>
+                        <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50">
+                            <p class="text-slate-400 text-sm mb-1">Risk Level</p>
+                            <span id="riskLevelBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Stable</span>
+                        </div>
+                        <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50">
+                            <p class="text-slate-400 text-sm mb-1">Savings Rate</p>
+                            <p id="savingsRateVal" class="text-2xl font-bold text-blue-400">0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts Division -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 shadow-xl">
+                            <h3 class="text-lg font-bold mb-4">Expense Breakdown</h3>
+                            <div class="relative h-64">
+                                <canvas id="expenseChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 shadow-xl">
+                            <h3 class="text-lg font-bold mb-4">6-Month Projection</h3>
+                            <div class="relative h-64">
+                                <canvas id="projectionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations & Forecasts -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 shadow-xl">
+                            <h3 class="text-lg font-bold mb-4">Actionable Insights</h3>
+                            <ul id="recommendationsList" class="space-y-3 text-sm text-slate-300">
+                                <!-- Dynamic Recommendations -->
+                            </ul>
+                        </div>
+                        <div class="bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50 shadow-xl">
+                            <h3 class="text-lg font-bold mb-4">Emergency Fund Adequacy</h3>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-slate-400">Score</span>
+                                <span id="adequacyVal" class="text-lg font-bold text-emerald-400">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-3 mb-4 overflow-hidden">
+                                <div id="adequacyBar" class="bg-emerald-500 h-3 transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed italic">
+                                *Target: 6 months of total expenses as an emergency buffer.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State / Placeholder -->
+                <div id="placeholder" class="h-full flex flex-col items-center justify-center text-center p-12 border-2 border-dashed border-slate-700/50 rounded-3xl">
+                    <div class="text-6xl mb-4">📈</div>
+                    <h3 class="text-xl font-bold text-slate-400">Enter your details to generate analysis</h3>
+                    <p class="text-slate-500 mt-2 max-w-sm">
+                        Get personalized insights and see what your financial situation will look like in 6 months.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
